@@ -11,6 +11,20 @@ AD.store = (function () {
     lily: 'Prenses Lily'
   };
 
+  // Seviyeli oyunlar (1–5). Ebeveyn başlangıç seviyesini ayarlayabilir.
+  const GAMES = {
+    salon: 'Güzellik ve Saç Salonu', balon: 'Balo Balonları', simon: 'Prenses Diyor Ki', dans: 'Dans Sırası',
+    balik: 'Balık Tutma', nilufer: 'Nilüfer Atlama', mantar: 'Mantar Toplama', saklambac: 'Saklambaç',
+    pasta: 'Pasta Mutfağı', nokta: 'Nokta Birleştirme', sekil: 'Şekiller', muzik: 'Müzik Kulesi',
+    lily: 'Lily ile İngilizce', hafiza: 'Deniz Kabuğu Hafıza', tabak: 'Sağlıklı Tabak', rutin: 'Günlük Rutinler',
+    duygu: 'Duygular', yapboz: 'Yapboz', golge: 'Gölge Eşleştirme', harf: 'Harfler'
+  };
+
+  // Serbest anahtarlı alanlar (birleştirmede olduğu gibi alınır)
+  const FREE = ['words', 'history', 'worn', 'mistakes'];
+
+  function perGame(v) { const o = {}; Object.keys(GAMES).forEach(k => { o[k] = typeof v === 'function' ? v() : v; }); return o; }
+
   function defaults() {
     return {
       version: 1,
@@ -19,19 +33,26 @@ AD.store = (function () {
       names: Object.assign({}, NAMES),
       starsTotal: 0,
       starsSpent: 0,
-      levels: { salon: 1 },
-      streaks: { salon: 0 },
+      levels: perGame(1),
+      streaks: perGame(0),
       settings: {
-        speech: true, sfx: true, slow: false,
+        speech: true, sfx: true, music: false, slow: false,
         english: 'words',   // off | words | lily
         limit: 0,           // dakika, 0 = sınırsız
         unlockAll: false
       },
       usage: { day: '', sec: 0 },
+      history: {},          // 'YYYY-MM-DD' -> saniye
       seenUnlocks: [],
       mapPos: 'saray',
+      owned: [],            // Giyinme Odası'ndan alınan eşyalar
+      worn: {},             // karakter -> { head, dress, acc, shoes, special }
+      album: [],            // kaydedilen kıyafet resimleri: { id, look, day }
+      words: {},            // İngilizce kelime -> kaç kez duydu
+      adventure: { day: '', id: '', done: [], rewarded: false },
       stats: {
-        salon: { rounds: 0, customers: 0, mistakes: { oje: 0, toka: 0, sayi: 0, boya: 0, orgu: 0 } }
+        salon: { rounds: 0, customers: 0, mistakes: { oje: 0, toka: 0, sayi: 0, boya: 0, orgu: 0 } },
+        games: perGame(() => ({ rounds: 0, correct: 0, wrong: 0, mistakes: {} }))
       }
     };
   }
@@ -42,7 +63,9 @@ AD.store = (function () {
     for (const k in data) {
       if (!(k in base)) continue;
       const b = base[k], d = data[k];
-      if (b && typeof b === 'object' && !Array.isArray(b) && d && typeof d === 'object' && !Array.isArray(d)) merge(b, d);
+      if (FREE.includes(k) && d && typeof d === 'object' && !Array.isArray(d)) base[k] = d;
+      else if (b && typeof b === 'object' && !Array.isArray(b) && d && typeof d === 'object' && !Array.isArray(d)) merge(b, d);
+      else if (Array.isArray(b) && Array.isArray(d)) base[k] = d;
       else if (typeof d === typeof b || b === null) base[k] = d;
     }
     return base;
@@ -75,10 +98,17 @@ AD.store = (function () {
     state = merge(defaults(), obj);
     save();
   }
+  // İngilizce kelimeyi "duyuldu" olarak kaydeder (ilerleme raporu için)
+  function word(w) {
+    if (!w) return;
+    w = String(w).toLowerCase().replace(/[!?.]/g, '').trim();
+    if (!w || w.length > 24) return;
+    state.words[w] = (state.words[w] || 0) + 1;
+  }
 
   load();
   return {
     get state() { return state; },
-    save, today, stars, name, reset, importData, NAMES
+    save, today, stars, name, reset, importData, word, NAMES, GAMES
   };
 })();

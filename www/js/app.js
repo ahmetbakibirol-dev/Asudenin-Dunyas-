@@ -55,7 +55,7 @@ AD.app = (function () {
     const task = AD.ui.pick(HOME_TASKS);
     const root = AD.ui.render(`<section class="screen rest">
       <header class="topbar"><div class="tb-side"></div><div class="tb-mid"></div><div class="tb-side right"><button class="rbtn gear" data-act="parent" aria-label="Ebeveyn">⚙️</button></div></header>
-      <div class="rest-body"><div class="moon">🌙</div><div class="zz">✨ ⭐ ✨</div><div class="sleeper">${AD.art.character(S().companion || 'pamuk', {}, 'joy')}</div></div>
+      <div class="rest-body"><div class="moon">🌙</div><div class="zz">✨ ⭐ ✨</div><div class="sleeper">${AD.art.me('joy')}</div></div>
     </section>`);
     AD.ui.bindTop(root);
     const parts = ['Bugün çok güzel oynadık! Şimdi dinlenme zamanı.', 'Sana evde küçük bir görev: ' + task];
@@ -66,7 +66,7 @@ AD.app = (function () {
   function showBreak(done) {
     onBreak = true;
     AD.ui.render(`<section class="screen pause">
-      <div class="pause-body"><div class="eyes">👀</div><div class="count">20</div><div class="mover">${AD.art.character(S().companion, {}, 'happy')}</div></div>
+      <div class="pause-body"><div class="eyes">👀</div><div class="count">20</div><div class="mover">${AD.art.me('happy')}</div></div>
     </section>`);
     AD.speech.say(['Göz molası zamanı!', 'Gözlerini kapat ve beşe kadar say.']);
     let n = 20;
@@ -86,6 +86,9 @@ AD.app = (function () {
     if (s.usage.day !== d) { s.usage.day = d; s.usage.sec = 0; warned = false; }
     if (inRest) return;
     s.usage.sec += TICK;
+    s.history[d] = (s.history[d] || 0) + TICK;
+    const keys = Object.keys(s.history).sort();
+    while (keys.length > 60) delete s.history[keys.shift()];
     if (!onBreak) session += TICK;
     AD.store.save();
     if (session >= BREAK_AFTER) breakDue = true;
@@ -93,20 +96,45 @@ AD.app = (function () {
   }, TICK * 1000);
 
   app.start = function () {
+    const c = S().companion;
     AD.ui.render(`<section class="screen splash">
-      <div class="logo">🏰</div>
-      <h1>Asude'nin Dünyası</h1>
-      <button class="play" aria-label="Başla">▶</button>
+      <div class="bg">${AD.scenes.scene('map')}</div>
+      <div class="splash-in">
+        <div class="logo">${AD.scenes.building('saray')}</div>
+        <h1>${AD.ui.esc(AD.ui.gen(AD.store.name('child')))} Dünyası</h1>
+        <div class="splash-friends">${(c ? [c] : ['pamuk', 'gul', 'isilti']).map(id => AD.art.character(id, S().worn[id] || {}, 'joy')).join('')}</div>
+        <button class="play" aria-label="Başla">▶</button>
+      </div>
     </section>`);
     document.querySelector('.play').onclick = () => {
       AD.sfx.unlock();
       AD.sfx.good();
+      AD.sfx.music(S().settings.music);
       app.go(S().companion ? AD.map : AD.select);
     };
   };
 
+  // Android: geri tuşu bir önceki ekrana döner, ekran açık kalır, uygulama tam ekran çalışır.
+  function nativeSetup() {
+    const P = window.Capacitor && window.Capacitor.Plugins;
+    if (!P) return;
+    if (P.App) P.App.addListener('backButton', () => {
+      if (AD.parent.isOpen()) { const c = document.querySelector('#overlay .pp-close, #overlay .g-close'); if (c) c.click(); return; }
+      const al = document.querySelector('.album .close'); if (al) { al.click(); return; }
+      const b = document.querySelector('.topbar [data-act="back"]'); if (b) b.click();
+    });
+    if (P.KeepAwake) P.KeepAwake.keepAwake().catch(() => {});
+    if (P.StatusBar) P.StatusBar.hide().catch(() => {});
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) AD.sfx.musicStop(); else AD.sfx.music(S().settings.music);
+  });
+
+  app.nativeSetup = nativeSetup;
   return app;
 })();
+
+AD.app.nativeSetup();
 
 document.addEventListener('contextmenu', e => e.preventDefault());
 AD.app.start();

@@ -1,0 +1,22 @@
+{
+  "name": "asude-dunyasi",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Asude'nin Dünyası: 4 yaş için çevrimdışı, reklamsız, pembe prenses temalı eğitici oyun",
+  "scripts": {
+    "android:add": "cap add android",
+    "android:sync": "cap sync android",
+    "android:open": "cap open android"
+  },
+  "dependencies": {
+    "@capacitor-community/keep-awake": "^8.0.1",
+    "@capacitor-community/text-to-speech": "^8.0.2",
+    "@capacitor/android": "^8.3.8",
+    "@capacitor/app": "^8.1.2",
+    "@capacitor/core": "^8.3.8",
+    "@capacitor/status-bar": "^8.0.4"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.3.8"
+  }
+}

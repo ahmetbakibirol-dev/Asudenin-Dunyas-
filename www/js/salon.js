@@ -14,9 +14,7 @@ AD.salon = (function () {
   }
 
   function customers() {
-    const all = ['pamuk', 'isilti', 'gul'];
-    const others = all.filter(x => x !== AD.store.state.companion);
-    return others.length ? others : all;
+    return A.ALL.filter(x => x !== AD.store.state.companion);
   }
 
   function makeOrder(L) {
@@ -51,7 +49,7 @@ AD.salon = (function () {
     if (o.paint) t += ` ve ${A.PAINT[o.paint].tr} yüz boyası`;
     return t + ' istiyorum!';
   }
-  const cap = s => s.charAt(0).toLocaleUpperCase('tr') + s.slice(1);
+  const cap = U.cap;
   const beadNames = ids => ids.map(id => A.bead(id).tr).join(', ');
 
   function next() {
@@ -118,7 +116,8 @@ AD.salon = (function () {
     const o = st.order;
     const dots = Array.from({ length: ROUND }, (_, i) => `<i class="${i < st.idx ? 'on' : ''}"></i>`).join('');
     const root = U.render(`<section class="screen salon">
-      ${U.topbar({ back: 'palace', sound: true, mid: `<div class="dots">${dots}</div>` })}
+      <div class="bg">${AD.scenes.scene('saray')}</div>
+      ${U.topbar({ back: 'place', backIcon: `<span class="bk-bld">${AD.scenes.building('saray')}</span>`, sound: true, mid: `<div class="dots">${dots}</div>` })}
       <div class="salon-body">
         <div class="stage">
           <div class="bubble ${o.type === 'braid' ? 'small' : ''}">${bubbleHTML(o)}</div>
@@ -127,7 +126,7 @@ AD.salon = (function () {
         <div class="tools ${o.type === 'braid' ? 'braid-mode' : ''}">${o.type === 'braid' ? braidHTML(o) : toolsHTML(o, st.level)}</div>
       </div>
     </section>`);
-    U.bindTop(root, () => { clearTimeout(st.hideTimer); AD.app.go(AD.palace); });
+    U.bindTop(root, () => { clearTimeout(st.hideTimer); AD.app.inGame = false; AD.app.go(() => AD.place('saray')); });
     bind(root);
   }
 
@@ -281,45 +280,9 @@ AD.salon = (function () {
 
   function finish() {
     const S = AD.store.state;
-    let earned = 1, up = false;
-    S.starsTotal++;
     S.stats.salon.rounds++;
-    if (st.mistakes === 0) {
-      S.streaks.salon = (S.streaks.salon || 0) + 1;
-      if (S.streaks.salon >= 2 && S.levels.salon < 5) {
-        S.levels.salon++;
-        S.streaks.salon = 0;
-        S.starsTotal++;
-        earned = 2;
-        up = true;
-      }
-    } else {
-      S.streaks.salon = 0;
-      if (st.mistakes >= 3 && S.levels.salon > 1) S.levels.salon--;
-    }
     AD.store.save();
-    AD.app.inGame = false;
-    AD.sfx.win();
-    U.confetti(40);
-
-    const ov = document.createElement('div');
-    ov.className = 'reward';
-    ov.innerHTML = `<div class="r-card">
-      <div class="r-star">⭐</div>
-      <div class="r-plus">+${earned}</div>
-      ${up ? '<div class="r-up">🎀</div>' : ''}
-      <div class="r-btns"><button class="act again" aria-label="Tekrar oyna">🔁</button><button class="act home" aria-label="Saraya dön">🏰</button></div>
-    </div>`;
-    document.querySelector('.screen').appendChild(ov);
-    document.querySelectorAll('.stars b').forEach(b => { b.textContent = AD.store.stars(); });
-
-    const parts = [earned === 2 ? 'Yaşasın! İki yıldız kazandın!' : 'Yaşasın! Bir yıldız kazandın!'];
-    if (up) parts.push('Çok iyi çalıştın, yeni seviyeye geçtin!');
-    if (AD.en()) parts.push({ t: 'Great job!', lang: 'en-US' });
-    parts.push('Tekrar oynamak için dönen oka, saraya dönmek için saraya dokun.');
-    U.prompt(parts);
-    ov.querySelector('.again').onclick = () => { AD.sfx.tap(); AD.app.go(start); };
-    ov.querySelector('.home').onclick = () => { AD.sfx.tap(); AD.app.go(AD.palace); };
+    AD.game.reward('salon', st.mistakes, start, () => AD.place('saray'));
   }
 
   return { start };

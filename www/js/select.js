@@ -1,14 +1,17 @@
-// İlk açılış: Asude yol arkadaşını tek başına seçer.
-AD.select = function () {
+// Yol arkadaşı seçimi: Asude 11 karakterden birini tek başına seçer (Giyinme Odası'ndan değiştirebilir).
+AD.select = function (fromWardrobe) {
   const U = AD.ui, S = AD.store.state;
-  const ids = ['pamuk', 'isilti', 'gul'];
+  const ids = AD.art.ALL.filter(id => id !== 'lily');
   const root = U.render(`<section class="screen select">
-    <div class="sel-cards">${ids.map(id => `<button class="sel-card" data-id="${id}">${AD.art.character(id, {}, 'happy')}<span>${U.esc(AD.store.name(id))}</span></button>`).join('')}</div>
+    <div class="bg">${AD.scenes.scene('saray')}</div>
+    ${fromWardrobe ? U.topbar({ back: 'place', backIcon: '👗' }) : ''}
+    <div class="sel-cards">${ids.map(id => `<button class="sel-card ${S.companion === id ? 'chosen' : ''}" data-id="${id}">${AD.art.character(id, S.worn[id] || {}, 'happy')}<span>${U.esc(AD.store.name(id))}</span></button>`).join('')}</div>
     <button class="ok-btn hidden" aria-label="Seç">✔</button>
   </section>`);
+  if (fromWardrobe) U.bindTop(root, () => AD.app.go(AD.wardrobe));
 
   let chosen = null;
-  U.prompt([`Merhaba ${AD.store.name('child')}! Kendine bir arkadaş seç!`]);
+  U.prompt([`Merhaba ${AD.store.name('child')}! Kendine bir arkadaş seç!`, 'Hayvan dostlar ve prensesler seni bekliyor.']);
 
   root.querySelectorAll('.sel-card').forEach(b => b.onclick = () => {
     AD.sfx.tap();
@@ -26,6 +29,6 @@ AD.select = function () {
     U.confetti(30);
     AD.speech.say('Yaşasın! Hadi dünyamızı gezelim!');
     root.querySelector('.ok-btn').disabled = true;
-    setTimeout(() => AD.app.go(AD.map, { keepSpeech: true }), 2200);
+    setTimeout(() => AD.app.go(fromWardrobe ? AD.wardrobe : AD.map, { keepSpeech: true }), 2200);
   };
 };

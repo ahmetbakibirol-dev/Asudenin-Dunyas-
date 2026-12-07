@@ -1,0 +1,14 @@
+{
+  "appId": "com.asude.dunyasi",
+  "appName": "Asude'nin Dünyası",
+  "webDir": "www",
+  "backgroundColor": "#ffd6ea",
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": false,
+    "webContentsDebuggingEnabled": false
+  },
+  "plugins": {
+    "StatusBar": { "overlaysWebView": true }
+  }
+}

@@ -323,7 +323,7 @@ Oyun HTML, CSS ve JavaScript ile yazılır, tarayıcıda test edilir ve sonunda 
 2. **Kayıt:** İlerleme, yıldızlar ve ayarlar cihazın içinde saklanır; hesap veya sunucu yoktur.
 3. **Ses:** Tarayıcıda tarayıcının konuşma özelliği kullanılır. Android uygulamasında bu özellik çalışmadığı için Capacitor'un metin okuma eklentisi (`@capacitor-community/text-to-speech`) kullanılır.
 4. **APK:** Capacitor, web dosyalarını bir Android uygulamasına sarar. APK, GitHub üzerinde otomatik olarak üretilebilir; bilgisayara Android araçları kurmak gerekmez.
-5. **Güvenlik:** Uygulama internet izni istemez. Sayfa dışarıdan hiçbir dosya yüklemez; yazı tipleri ve görseller uygulamanın içindedir.
+5. **Güvenlik:** Uygulama hiçbir ağ bağlantısı kurmaz (sayfa güvenlik kuralı engeller). İstenirse Android internet izni de kaldırılabilir. Sayfa dışarıdan hiçbir dosya yüklemez; yazı tipleri ve görseller uygulamanın içindedir.
 6. **Android özellikleri:** Geri tuşu ana haritaya döner; ekran oyun sırasında kapanmaz; uygulama tam ekran çalışır. Ebeveyn Android'in uygulama sabitleme özelliğini açarsa Asude yanlışlıkla oyundan çıkamaz.
 
 **Hedef cihaz:** Xiaomi Redmi Pad 2 tablet (8 GB RAM, 256 GB depolama). Tasarım öncelikle bu tabletin yatay ekranına göre yapılır. İlk testte tablette Türkçe ve İngilizce metin okuma seslerinin yüklü olduğu kontrol edilir.
@@ -343,13 +343,15 @@ Her aşama bitince Asude oyunu birkaç gün oynar; gözlemlere göre zorluk, fiy
 
 ## Şu ana kadar yapılanlar (kod)
 
-1. aşamanın ilk parçası `www/` klasöründe hazır ve çalışıyor:
+Planın dört aşamasının tamamı `www/` klasöründe yazıldı ve tarayıcıda otomatik testle denendi (her oyun 1. ve 5. seviyede sonuna kadar oynandı, hata çıkmadı):
 
-- Açılış ekranı, karakter seçimi (Pamuk, Işıltı, Prenses Gül)
-- 11 mekânlı dünya haritası, yıldızla kilit açma ve kutlama
-- Pembe Saray (Giyinme Odası ve Dans Salonu "yakında")
-- Güzellik ve Saç Salonu, 5 seviyenin tamamı, uyarlanabilir zorluk, ipuçları
-- Ebeveyn bölümü: çarpma sorusu, süre sınırı, isimler, zorluk, İngilizce, ses, mekân kilitleri, ilerleme, yedekleme (dosya ve kopyala-yapıştır), iki dokunuşla sıfırlama
-- 15 dakikada bir göz molası, süre dolunca dinlenme ekranı
+- Açılış, 11 karakterden yol arkadaşı seçimi, 11 mekânlı harita, yıldızla kilit açma ve kutlama
+- 21 oyun, her birinde 5 seviye, uyarlanabilir zorluk, ipucu ve yıldız ödülü (ayrıntılar README'de)
+- Giyinme Odası: 16 giysi ve aksesuar, satın alma, giyme, fotoğraf albümü
+- Günün Macerası: 7 farklı üç adımlı görev, bonus yıldız
+- İngilizce: oyunlarda kelime eşleri, Lily ile tamamen İngilizce oyun, raporda duyduğu kelimeler
+- Ebeveyn bölümü: süre sınırı, mola, haftalık grafik, zorlandığı konular ve karıştırdıkları, her oyunun seviyesi, isimler, müzik, yedekleme
+- Görseller baştan çizildi: gradyanlı katmanlı SVG karakterler, her mekâna ayrı ayrıntılı arka plan, harita binaları
+- Android: Capacitor yapılandırması, simgeler, pembe açılış ekranı, yatay ekran, geri tuşu, ekranın kapanmaması; GitHub Actions ile otomatik APK
 
-**Eksik olan en önemli şey:** görseller. Karakter, mekân ve arka plan çizimleri basit SVG ve emoji ile yapıldı; ayrıntılı, profesyonel illüstrasyonlarla değiştirilmesi gerekiyor. Kod yapısı buna uygun: tüm çizimler `www/js/art.js` içinde toplanmış durumda.
+**Sırada:** Asude'nin tablette oynaması ve gözlemlere göre zorluk, yıldız fiyatları ve içerik ayarı.

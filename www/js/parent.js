@@ -50,10 +50,59 @@ AD.parent = (function () {
     return `<label class="tg"><span>${label}</span><button data-tg="${key}" class="${on ? 'on' : ''}">${on ? 'Açık' : 'Kapalı'}</button></label>`;
   }
 
+  const KIND = {
+    renk: 'Renkler', sira: 'Sırayı hatırlama', oruntu: 'Örüntüler', rakam: 'Rakam tanıma', toplama: 'Toplama', sayi: 'Sayma',
+    boyut: 'Büyük-küçük', farkli: 'Farklı olanı bulma', bulma: 'Saklambaç', sekil: 'Şekiller', golge: 'Gölgeler', konum: 'Konum (altı, üstü)',
+    melodi: 'Melodi', ses: 'İnce-kalın ses', enstruman: 'Enstrümanlar', ingilizce: 'İngilizce', hafiza: 'Hafıza', isim: 'Yiyecek adları',
+    grup: 'Gruplama', saglik: 'Sağlıklı seçim', duygu: 'Duyguları tanıma', yardim: 'Yardımlaşma', yer: 'Yapboz', harf: 'Harfler',
+    dikkat: 'Dikkat (Prenses Diyor Ki)', dinleme: 'Dinleme', eksik: 'Eksik bırakma', isimRenk: 'Renk'
+  };
+
+  function report(S) {
+    const G = AD.store.GAMES;
+    const days = [];
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date(); d.setDate(d.getDate() - i);
+      const k = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      days.push([['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'][d.getDay()], Math.round((S.history[k] || 0) / 60)]);
+    }
+    const max = Math.max(10, ...days.map(d => d[1]));
+    const week = days.reduce((a, d) => a + d[1], 0);
+    const rows = Object.keys(G).map(id => {
+      const g = S.stats.games[id] || { rounds: 0, correct: 0, wrong: 0 };
+      const rounds = id === 'salon' ? S.stats.salon.rounds : g.rounds;
+      return `<tr><td>${G[id]}</td><td>${S.levels[id]}</td><td>${rounds}</td><td>${g.correct || 0}</td><td>${g.wrong || 0}</td></tr>`;
+    }).join('');
+    const kinds = {}, conf = {};
+    Object.keys(G).forEach(id => {
+      const m = (S.stats.games[id] || {}).mistakes || {};
+      Object.entries(m).forEach(([k, v]) => { if (k[0] === '~') conf[k.slice(1)] = (conf[k.slice(1)] || 0) + v; else kinds[k] = (kinds[k] || 0) + v; });
+    });
+    const sm = S.stats.salon.mistakes;
+    kinds.renk = (kinds.renk || 0) + sm.oje; kinds.sayi = (kinds.sayi || 0) + sm.sayi; kinds.oruntu = (kinds.oruntu || 0) + sm.orgu; kinds.sira = (kinds.sira || 0) + sm.toka + sm.boya;
+    const topK = Object.entries(kinds).filter(e => e[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 6);
+    const topC = Object.entries(conf).filter(e => e[1] > 1).sort((a, b) => b[1] - a[1]).slice(0, 6);
+    const words = Object.entries(S.words).sort((a, b) => b[1] - a[1]);
+    const adv = AD.game.adventure.today();
+    return `<section><h2>İlerleme raporu</h2>
+        <p>Bu hafta toplam: <b>${week} dk</b> · Toplam yıldız: <b>${S.starsTotal}</b> (harcanan ${S.starsSpent}) · Albüm: ${S.album.length} resim</p>
+        <div class="week">${days.map(d => `<div class="wd"><div class="wbar" style="height:${Math.round(d[1] / max * 100)}%"></div><b>${d[1]}</b><span>${d[0]}</span></div>`).join('')}</div>
+        <p>Günün Macerası: <b>${U.esc(typeof adv.title === 'function' ? adv.title() : adv.title)}</b> · ${S.adventure.done.length}/${adv.steps.length} ${S.adventure.rewarded ? '✓' : ''}</p>
+        <h3>Zorlandığı konular</h3>
+        ${topK.length ? `<ul>${topK.map(([k, v]) => `<li>${KIND[k] || k}: ${v} kez</li>`).join('')}</ul>` : '<p class="note">Henüz yeterli veri yok.</p>'}
+        ${topC.length ? `<h3>Karıştırdıkları</h3><ul>${topC.map(([k, v]) => `<li>${U.esc(k)} (${v} kez)</li>`).join('')}</ul>` : ''}
+        <h3>Duyduğu İngilizce kelimeler (${words.length})</h3>
+        <p class="words">${words.length ? words.slice(0, 80).map(([w, n]) => `<span>${U.esc(w)} <i>${n}</i></span>`).join('') : 'Henüz yok.'}</p>
+        <h3>Oyunlar</h3>
+        <table class="stats"><tr><th>Oyun</th><th>Seviye</th><th>Tur</th><th>Doğru</th><th>Yanlış</th></tr>${rows}</table>
+      </section>`;
+  }
+
   function panel() {
-    const S = AD.store.state, st = S.settings, m = S.stats.salon.mistakes;
+    const S = AD.store.state, st = S.settings;
     const minutes = Math.floor(S.usage.day === AD.store.today() ? S.usage.sec / 60 : 0);
     const voiceOk = AD.speech.hasTurkish();
+    const G = AD.store.GAMES;
     const o = show(`<div class="pp">
       <header><h1>Ebeveyn Ayarları</h1><button class="pp-close">Kapat ✓</button></header>
 
@@ -64,26 +113,28 @@ AD.parent = (function () {
         <button class="pbtn" data-act="resetDay">Bugünkü süreyi sıfırla</button>
       </section>
 
+      ${report(S)}
+
       <section><h2>İsimler</h2>
         <label class="field"><span>Çocuğun adı</span><input data-name="child" value="${U.esc(S.childName)}" maxlength="24"></label>
         ${CHAR_ORDER.map(id => `<label class="field"><span>${U.esc(AD.store.NAMES[id])}</span><input data-name="${id}" value="${U.esc(S.names[id] || '')}" maxlength="30"></label>`).join('')}
         <p class="note">Boş bırakılan isim varsayılana döner. Arkadaş seçimi: ${U.esc(S.companion ? AD.store.name(S.companion) : 'henüz seçilmedi')} <button class="pbtn small" data-act="reselect">Yeniden seçtir</button></p>
       </section>
 
-      <section><h2>Zorluk: Güzellik ve Saç Salonu</h2>
-        <p>Şu anki seviye: <b>${S.levels.salon}</b></p>
-        ${seg('lvl', [[1, '1'], [2, '2'], [3, '3'], [4, '4'], [5, '5']], S.levels.salon)}
-        <p class="note">1: oje · 2: oje ve toka · 3: siparişi akılda tutma · 4: örgü örüntüsü · 5: üç parçalı sipariş. Oyun sonra kendini ayarlar.</p>
+      <section><h2>Zorluk (başlangıç seviyeleri)</h2>
+        <p class="note">Oyunlar kendini ayarlar: art arda iki hatasız turda seviye yükselir, bir turda üç yanlışta bir seviye iner.</p>
+        <table class="lvls">${Object.keys(G).map(id => `<tr><td>${G[id]}</td><td>${seg('lvl-' + id, [[1, '1'], [2, '2'], [3, '3'], [4, '4'], [5, '5']], S.levels[id])}</td></tr>`).join('')}</table>
       </section>
 
       <section><h2>İngilizce</h2>
         ${seg('en', [['off', 'Kapalı'], ['words', 'Kelimeler yanında'], ['lily', 'Lily ile pratik']], st.english)}
-        <p class="note">Lily ile pratik, İngiliz Bahçesi eklendiğinde çalışacak.</p>
+        <p class="note">"Kelimeler yanında": doğru cevaptan sonra İngilizcesi de söylenir ("Pembe! Pink!"). "Lily ile pratik": buna ek olarak İngiliz Bahçesi yıldız beklemeden açılır. Lily'nin bahçesindeki oyun her zaman İngilizcedir.</p>
       </section>
 
       <section><h2>Ses</h2>
         ${toggle('speech', 'Konuşma')}
         ${toggle('sfx', 'Efekt sesleri')}
+        ${toggle('music', 'Arka plan müziği')}
         ${toggle('slow', 'Yavaş konuşma')}
         <button class="pbtn" data-act="testVoice">Sesi dene</button>
         ${voiceOk ? '' : '<p class="note warn">Bu cihazda Türkçe metin okuma sesi bulunamadı. Tabletin ayarlarında "Metin okuma çıkışı" bölümünden Türkçe ses verisini indirin.</p>'}
@@ -91,19 +142,7 @@ AD.parent = (function () {
 
       <section><h2>Mekânlar</h2>
         ${toggle('unlockAll', 'Tüm mekânları aç')}
-      </section>
-
-      <section><h2>İlerleme</h2>
-        <table class="stats">
-          <tr><td>Toplam yıldız</td><td>${S.starsTotal}</td></tr>
-          <tr><td>Güzellik Salonu turları</td><td>${S.stats.salon.rounds}</td></tr>
-          <tr><td>Mutlu edilen müşteri</td><td>${S.stats.salon.customers}</td></tr>
-          <tr><td>Zorlandığı: oje rengi</td><td>${m.oje}</td></tr>
-          <tr><td>Zorlandığı: toka türü</td><td>${m.toka}</td></tr>
-          <tr><td>Zorlandığı: toka sayısı</td><td>${m.sayi}</td></tr>
-          <tr><td>Zorlandığı: yüz boyası</td><td>${m.boya}</td></tr>
-          <tr><td>Zorlandığı: örgü örüntüsü</td><td>${m.orgu}</td></tr>
-        </table>
+        <p class="note">Kapalıyken mekânlar yıldızla açılır: Peri Kulesi 5, İngiliz Bahçesi 10, Deniz Sarayı 15, Çayır Evi 20, Ağaç Ev 25, Kütüphane 30.</p>
       </section>
 
       <section><h2>Yedekleme</h2>
@@ -139,9 +178,9 @@ AD.parent = (function () {
       else S.names[inp.dataset.name] = v || AD.store.NAMES[inp.dataset.name];
       save();
     });
-    o.querySelectorAll('[data-lvl]').forEach(b => b.onclick = () => { S.levels.salon = +b.dataset.lvl; S.streaks.salon = 0; save(); keepScroll(panel); });
+    Object.keys(AD.store.GAMES).forEach(id => o.querySelectorAll(`[data-lvl-${id}]`).forEach(b => b.onclick = () => { S.levels[id] = +b.getAttribute('data-lvl-' + id); S.streaks[id] = 0; save(); keepScroll(panel); }));
     o.querySelectorAll('[data-en]').forEach(b => b.onclick = () => { st.english = b.dataset.en; save(); keepScroll(panel); });
-    o.querySelectorAll('[data-tg]').forEach(b => b.onclick = () => { st[b.dataset.tg] = !st[b.dataset.tg]; save(); keepScroll(panel); });
+    o.querySelectorAll('[data-tg]').forEach(b => b.onclick = () => { st[b.dataset.tg] = !st[b.dataset.tg]; save(); if (b.dataset.tg === 'music') AD.sfx.music(st.music); keepScroll(panel); });
 
     o.querySelectorAll('[data-act]').forEach(b => b.onclick = () => {
       const a = b.dataset.act;
@@ -207,5 +246,5 @@ AD.parent = (function () {
     r.readAsText(file);
   }
 
-  return { gate, isOpen: () => open };
+  return { gate, panel, isOpen: () => open };
 })();
