@@ -176,6 +176,7 @@ button { font: inherit; color: inherit; border: none; background: none; cursor: 
 .field { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 4px 0; }
 .field span { color: #8a6a87; }
 .field input { width: 55%; font: inherit; padding: 8px 10px; border: 2px solid #f3d0e2; border-radius: 10px; -webkit-user-select: text; user-select: text; }
+.pp textarea { width: 100%; min-height: 70px; font: 13px/1.4 monospace; border: 2px solid #f3d0e2; border-radius: 10px; padding: 8px; margin: 6px 0; -webkit-user-select: text; user-select: text; }
 .stats { width: 100%; border-collapse: collapse; }
 .stats td { padding: 6px 4px; border-bottom: 1px solid #f6e3ee; }
 .stats td:last-child { text-align: right; font-weight: 800; }

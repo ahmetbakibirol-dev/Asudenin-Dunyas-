@@ -107,8 +107,16 @@ AD.parent = (function () {
       </section>
 
       <section><h2>Yedekleme</h2>
-        <button class="pbtn" data-act="export">Yedeği indir</button>
-        <label class="pbtn file">Yedeği yükle<input type="file" accept="application/json,.json"></label>
+        <button class="pbtn" data-act="export">Yedeği al</button>
+        <label class="pbtn file">Yedek dosyası yükle<input type="file" accept="application/json,.json"></label>
+        <div class="backup hidden">
+          <p class="note">Yedek indirilemezse bu metni kopyalayıp güvenli bir yere kaydedin.</p>
+          <textarea class="bk-out" readonly></textarea>
+          <button class="pbtn small" data-act="copy">Kopyala</button>
+        </div>
+        <p class="note">Ya da kaydettiğiniz yedek metnini buraya yapıştırın:</p>
+        <textarea class="bk-in" placeholder="Yedek metni"></textarea>
+        <button class="pbtn small" data-act="paste">Yapıştırılanı yükle</button>
         <p class="note import-msg"></p>
       </section>
 
@@ -140,8 +148,24 @@ AD.parent = (function () {
       if (a === 'resetDay') { S.usage.sec = 0; save(); keepScroll(panel); }
       if (a === 'reselect') { S.companion = null; save(); close(); }
       if (a === 'testVoice') AD.speech.say(['Merhaba! Ben Asude\'nin oyun arkadaşıyım.', { t: 'Hello! Pink, blue, yellow.', lang: 'en-US' }]);
-      if (a === 'export') exportData();
-      if (a === 'resetAll' && confirm('Tüm yıldızlar, seviyeler ve ayarlar silinecek. Emin misiniz?')) { AD.store.reset(); close(); }
+      if (a === 'export') exportData(o);
+      if (a === 'copy') {
+        const t = o.querySelector('.bk-out');
+        t.select();
+        (navigator.clipboard ? navigator.clipboard.writeText(t.value) : Promise.reject()).then(
+          () => { b.textContent = 'Kopyalandı ✓'; },
+          () => { b.textContent = 'Metni seçip elle kopyalayın'; });
+      }
+      if (a === 'paste') {
+        const msg = o.querySelector('.import-msg');
+        try { AD.store.importData(JSON.parse(o.querySelector('.bk-in').value)); msg.textContent = 'Yedek yüklendi.'; setTimeout(() => keepScroll(panel), 600); }
+        catch (e) { msg.textContent = 'Bu metin okunamadı. Oyunun verdiği yedek metnini yapıştırın.'; }
+      }
+      if (a === 'resetAll') {
+        // Açılır pencere yerine ikinci dokunuşla onay
+        if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Emin misiniz? Silmek için tekrar dokunun'; return; }
+        AD.store.reset(); close();
+      }
     });
     o.querySelector('input[type=file]').onchange = e => importData(e.target.files[0], o.querySelector('.import-msg'));
   }
@@ -154,8 +178,12 @@ AD.parent = (function () {
     if (nb) nb.scrollTop = y;
   }
 
-  function exportData() {
-    const blob = new Blob([JSON.stringify(AD.store.state, null, 2)], { type: 'application/json' });
+  function exportData(o) {
+    const text = JSON.stringify(AD.store.state);
+    const box = o.querySelector('.backup');
+    box.classList.remove('hidden');
+    box.querySelector('.bk-out').value = text;
+    const blob = new Blob([text], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = `asude-yedek-${AD.store.today()}.json`;
