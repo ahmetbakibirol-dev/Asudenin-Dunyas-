@@ -1,4 +1,4 @@
 asude-dunyasi.zip
-node_modules/
-android/
+/node_modules/
+/android/
 *.apk
