@@ -148,7 +148,7 @@
       <div class="bg">${AD.scenes.scene('map')}</div>
       ${U.topbar({ sound: true })}
       <div class="world">
-        <svg class="roads" viewBox="0 0 100 100" preserveAspectRatio="none">${roads}</svg>
+        ${AD.asset('bg-map') ? '' : `<svg class="roads" viewBox="0 0 100 100" preserveAspectRatio="none">${roads}</svg>`}
         ${AD.PLACES.map(p => `<button class="place ${isOpen(p) ? '' : 'locked'} ${p.id === 'saray' ? 'big' : ''}" data-id="${p.id}" style="left:${p.x}%;top:${p.y}%">
           <span class="pic">${AD.scenes.building(p.id)}</span><span class="lbl">${U.esc(p.name)}</span>
           ${isOpen(p) ? '' : `<span class="lock">🔒 ⭐${p.need}</span>`}
