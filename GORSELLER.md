@@ -15,6 +15,8 @@ Gemini her istekte tek resim üretir. İşi hızlandırmak için benzer görsell
 | 9 | sayfa-nesne-2.png | 3 nesne (pembe zemin) | harita |
 | 10–20 | bg-saray.png … bg-kutuphane.png | 11 mekân arka planı | harita |
 
+**Durum (15 Aralık):** 1–9 arası sayfalar geldi ve oyuna yerleştirildi (11 bina, 12 karakterin iki hali, 9 nesne). **Kalan: 10–20, mekân arka planları.**
+
 **Stil:** Karakterler Pamuk gibi 3D; bina, nesne ve arka planlar harita gibi elle boyanmış stilde.
 
 ## Nasıl yapılır
