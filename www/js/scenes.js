@@ -171,7 +171,7 @@ AD.scenes = (function () {
     }
   };
 
-  function scene(id) { return (SCENES[id] || SCENES.map)(); }
+  function scene(id) { return AD.assetImg('bg-' + id, 'scene') || (SCENES[id] || SCENES.map)(); }
 
   // ---------- Harita yapıları (viewBox 0 0 120 120) ----------
   const roof = (x, y, w, h, c) => `<path d="M${x - w / 2} ${y} L${x} ${y - h} L${x + w / 2} ${y}Z" fill="${c}" stroke="${dk(c, 0.25)}" stroke-width="2" stroke-linejoin="round"/>`;
@@ -224,6 +224,8 @@ AD.scenes = (function () {
 
   // inScene: büyük arka plan içinde (viewBox'sız grup)
   function building(id, scale, inScene) {
+    const img = !inScene && AD.assetImg('bld-' + id, 'bld');
+    if (img) return img;
     const body = (BUILD[id] || BUILD.saray)();
     if (inScene) return `<g transform="scale(${scale}) translate(-60 -110)">${body}</g>`;
     return `<svg class="bld" viewBox="0 0 120 120">${body}</svg>`;

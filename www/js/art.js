@@ -428,8 +428,23 @@ AD.art = (function () {
 
   // look = { nails, clips[], paint, head, dress, acc, shoes, special }
   // mood = happy | wait | joy | sad | surprised
-  function character(id, look, mood) {
+  // Resim varsa (img/char-<id>-<mood> ya da img/char-<id>) onu kullanır; taç ve takılar üstüne çizilir.
+  // vector: true -> her zaman çizim (salon ve Giyinme Odası katmanlı çizime ihtiyaç duyar).
+  function rasterChar(id, look, mood) {
+    const src = AD.asset(`char-${id}-${mood || 'happy'}`) || AD.asset(`char-${id}-happy`) || AD.asset(`char-${id}`);
+    if (!src) return null;
+    const u = uid();
+    return `<svg class="char raster" viewBox="0 0 240 300" role="img" aria-label="${AD.store ? AD.store.name(id) : id}">
+      ${gradDefs(u, CHAR[id] || CHAR.pamuk, look)}
+      <ellipse cx="120" cy="294" rx="80" ry="7" fill="#5a3557" opacity=".12"/>
+      <image href="${src}" x="0" y="0" width="240" height="300" preserveAspectRatio="xMidYMax meet"/>
+      ${look.head ? headItem(look.head, u) : ''}${accFront(look.acc)}${accHand(look.acc)}
+    </svg>`;
+  }
+
+  function character(id, look, mood, vector) {
     look = look || {};
+    if (!vector) { const r = rasterChar(id, look, mood); if (r) return r; }
     const c = CHAR[id] || CHAR.pamuk;
     const u = uid();
     const sk = `url(#${u}s)`, hand = c.hand || sk, handLine = c.hand ? dark(c.hand, 0.3) : c.line;
@@ -471,9 +486,9 @@ AD.art = (function () {
   }
 
   // Seçilen arkadaşın giydirilmiş hâli
-  function me(mood, extra) {
+  function me(mood, extra, vector) {
     const S = AD.store.state, id = S.companion || 'pamuk';
-    return character(id, Object.assign({}, S.worn[id] || {}, extra || {}), mood || 'happy');
+    return character(id, Object.assign({}, S.worn[id] || {}, extra || {}), mood || 'happy', vector);
   }
 
   // Giyinme Odası rafı için eşyanın tek başına çizimi

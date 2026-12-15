@@ -121,7 +121,7 @@ AD.salon = (function () {
       <div class="salon-body">
         <div class="stage">
           <div class="bubble ${o.type === 'braid' ? 'small' : ''}">${bubbleHTML(o)}</div>
-          <div class="cust enter">${A.character(st.customer, st.look, 'wait')}</div>
+          <div class="cust enter">${A.character(st.customer, st.look, 'wait', true)}</div>
         </div>
         <div class="tools ${o.type === 'braid' ? 'braid-mode' : ''}">${o.type === 'braid' ? braidHTML(o) : toolsHTML(o, st.level)}</div>
       </div>
@@ -132,7 +132,7 @@ AD.salon = (function () {
 
   function updateCust(mood) {
     const el = document.querySelector('.cust');
-    if (el) el.innerHTML = A.character(st.customer, st.look, mood || 'wait');
+    if (el) el.innerHTML = A.character(st.customer, st.look, mood || 'wait', true);
   }
 
   function bind(root) {

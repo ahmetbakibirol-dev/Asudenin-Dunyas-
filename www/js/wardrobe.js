@@ -10,7 +10,7 @@ AD.wardrobe = function () {
     ${U.topbar({ back: 'place', backIcon: `<span class="bk-bld">${AD.scenes.building('saray')}</span>`, sound: true, mid: '<div class="title">Giyinme Odası</div>' })}
     <div class="wr-body">
       <div class="wr-left">
-        <div class="mirror"><div class="model">${A.me('happy')}</div></div>
+        <div class="mirror"><div class="model">${A.me('happy', null, true)}</div></div>
         <div class="wr-tools"><button class="rbtn" data-w="photo" aria-label="Albüme kaydet">📷</button><button class="rbtn" data-w="album" aria-label="Albüm">🖼️</button><button class="rbtn" data-w="friend" aria-label="Arkadaş değiştir">👫</button></div>
       </div>
       <div class="wr-right">
@@ -22,7 +22,7 @@ AD.wardrobe = function () {
   U.bindTop(root, () => AD.app.go(() => AD.place('saray')));
 
   const model = root.querySelector('.model');
-  const redraw = mood => { model.innerHTML = A.me(mood || 'happy'); };
+  const redraw = mood => { model.innerHTML = A.me(mood || 'happy', null, true); };
 
   function grid() {
     root.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.s === slot));
@@ -91,7 +91,7 @@ AD.wardrobe = function () {
     const ov = document.createElement('div');
     ov.className = 'album';
     ov.innerHTML = `<div class="album-card"><button class="rbtn close" aria-label="Kapat">✕</button>
-      <div class="album-grid">${S.album.length ? S.album.map(p => `<div class="photo">${A.character(p.id, p.look, 'joy')}</div>`).join('') : '<div class="empty">📷</div>'}</div></div>`;
+      <div class="album-grid">${S.album.length ? S.album.map(p => `<div class="photo">${A.character(p.id, p.look, 'joy', true)}</div>`).join('') : '<div class="empty">📷</div>'}</div></div>`;
     root.appendChild(ov);
     AD.speech.say(S.album.length ? 'İşte albümün!' : 'Albüm boş. Fotoğraf makinesine dokunarak resim çekebilirsin.');
     ov.querySelector('.close').onclick = () => { AD.sfx.tap(); ov.remove(); };
