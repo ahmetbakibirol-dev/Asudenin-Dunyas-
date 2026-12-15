@@ -8,3 +8,7 @@ AD.assetImg = function (key, cls, alt) {
   const src = AD.asset(key);
   return src ? `<img class="${cls || ''}" src="${src}" alt="${alt || ''}" draggable="false">` : null;
 };
+// Karakter resimlerinde baş süsünün (taç vb.) yeri: dy = aşağı kaydırma, s = boyut (240x300 çizim ölçeğinde)
+AD.IMG_FIT = {
+  pamuk: { dy: 20, s: 0.85 }
+};

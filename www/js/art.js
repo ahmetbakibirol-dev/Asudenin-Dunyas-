@@ -433,12 +433,12 @@ AD.art = (function () {
   function rasterChar(id, look, mood) {
     const src = AD.asset(`char-${id}-${mood || 'happy'}`) || AD.asset(`char-${id}-happy`) || AD.asset(`char-${id}`);
     if (!src) return null;
-    const u = uid();
+    const u = uid(), fit = Object.assign({ dy: 15, s: 0.9 }, (AD.IMG_FIT || {})[id]);
     return `<svg class="char raster" viewBox="0 0 240 300" role="img" aria-label="${AD.store ? AD.store.name(id) : id}">
       ${gradDefs(u, CHAR[id] || CHAR.pamuk, look)}
       <ellipse cx="120" cy="294" rx="80" ry="7" fill="#5a3557" opacity=".12"/>
       <image href="${src}" x="0" y="0" width="240" height="300" preserveAspectRatio="xMidYMax meet"/>
-      ${look.head ? headItem(look.head, u) : ''}${accFront(look.acc)}${accHand(look.acc)}
+      ${look.head ? `<g transform="translate(120 ${50 + fit.dy}) scale(${fit.s}) translate(-120 -50)">${headItem(look.head, u)}</g>` : ''}${accFront(look.acc)}${accHand(look.acc)}
     </svg>`;
   }
 
